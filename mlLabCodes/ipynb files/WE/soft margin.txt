@@ -1,0 +1,160 @@
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn import datasets
+from sklearn.svm import SVC
+iris = datasets.load_iris()
+X = iris.data[:, :2]
+y = iris.target
+X = X[y != 2]
+y = y[y != 2]
+model = SVC(kernel='linear', C=1.0)
+model.fit(X, y)
+plt.figure(figsize=(8,6))
+plt.scatter(X[:, 0], X[:, 1], c=y, cmap=plt.cm.bwr, edgecolors='k')
+plt.scatter(model.support_vectors_[:,0], model.support_vectors_[:,1],
+            s=120, facecolors='none', edgecolors='k')
+ax = plt.gca()
+xlim = ax.get_xlim()
+ylim = ax.get_ylim()
+xx = np.linspace(xlim[0], xlim[1], 30)
+yy = np.linspace(ylim[0], ylim[1], 30)
+YY, XX = np.meshgrid(yy, xx)
+xy = np.vstack([XX.ravel(), YY.ravel()]).T
+Z = model.decision_function(xy).reshape(XX.shape)
+ax.contour(XX, YY, Z, colors='k', levels=[-1, 0, 1],
+           alpha=0.7, linestyles=['--', '-', '--'])
+plt.title("Soft Margin SVM (Iris Setosa vs Versicolor, C=1.0)")
+plt.xlabel("Sepal length")
+plt.ylabel("Sepal width")
+plt.show()
+print("Soft Margin Accuracy:", model.score(X, y))
+print("Number of Support Vectors:", len(model.support_vectors_))
+
+     
+
+Soft Margin Accuracy: 1.0
+Number of Support Vectors: 16
+
+
+
+
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn import datasets
+from sklearn.svm import SVC
+Imports:
+
+numpy → numerical operations.
+
+matplotlib.pyplot → plotting graphs.
+
+datasets → contains built-in datasets like Iris.
+
+SVC → Support Vector Classifier from scikit-learn.
+
+python
+Copy code
+iris = datasets.load_iris()
+X = iris.data[:, :2]
+y = iris.target
+Load the Iris dataset.
+
+X[:, :2] → only use the first two features (sepal length and width) to make it 2D and easy to plot.
+
+y → target classes (0=Setosa, 1=Versicolor, 2=Virginica).
+
+python
+Copy code
+X = X[y != 2]
+y = y[y != 2]
+Remove class 2 (Virginica).
+
+Now we only classify Setosa vs Versicolor → simpler 2-class SVM.
+
+python
+Copy code
+model = SVC(kernel='linear', C=1.0)
+model.fit(X, y)
+Create SVM model:
+
+kernel='linear' → straight line decision boundary.
+
+C=1.0 → soft margin parameter; allows some misclassification (penalty for wrong points).
+
+fit(X, y) → trains SVM on data.
+
+python
+Copy code
+plt.figure(figsize=(8,6))
+plt.scatter(X[:, 0], X[:, 1], c=y, cmap=plt.cm.bwr, edgecolors='k')
+Plot points:
+
+X[:, 0] → x-axis (sepal length)
+
+X[:, 1] → y-axis (sepal width)
+
+c=y → color by class
+
+cmap=plt.cm.bwr → red-blue colormap
+
+edgecolors='k' → black borders on points
+
+python
+Copy code
+plt.scatter(model.support_vectors_[:,0], model.support_vectors_[:,1],
+            s=120, facecolors='none', edgecolors='k')
+Highlight support vectors (points that define the margin) with big empty circles.
+
+python
+Copy code
+ax = plt.gca()
+xlim = ax.get_xlim()
+ylim = ax.get_ylim()
+xx = np.linspace(xlim[0], xlim[1], 30)
+yy = np.linspace(ylim[0], ylim[1], 30)
+YY, XX = np.meshgrid(yy, xx)
+xy = np.vstack([XX.ravel(), YY.ravel()]).T
+Create a grid of points to plot the decision boundary:
+
+np.linspace → evenly spaced points in x and y ranges
+
+np.meshgrid → 2D grid of points
+
+np.vstack(...).T → stack points into (n_points, 2) shape for SVM evaluation
+
+python
+Copy code
+Z = model.decision_function(xy).reshape(XX.shape)
+ax.contour(XX, YY, Z, colors='k', levels=[-1, 0, 1],
+           alpha=0.7, linestyles=['--', '-', '--'])
+Compute decision function values at each grid point.
+
+Plot contours:
+
+0 → decision boundary
+
+-1 and 1 → margins
+
+'--' → dashed lines for margins
+
+'-' → solid line for decision boundary
+
+python
+Copy code
+plt.title("Soft Margin SVM (Iris Setosa vs Versicolor, C=1.0)")
+plt.xlabel("Sepal length")
+plt.ylabel("Sepal width")
+plt.show()
+Add title and labels, then display plot.
+
+python
+Copy code
+print("Soft Margin Accuracy:", model.score(X, y))
+print("Number of Support Vectors:", len(model.support_vectors_))
+score() → calculates accuracy on training data
+
+support_vectors_ → shows number of support vectors used

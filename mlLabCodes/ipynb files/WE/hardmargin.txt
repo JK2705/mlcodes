@@ -1,0 +1,222 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn import datasets
+from sklearn.svm import SVC
+iris = datasets.load_iris()
+X = iris.data[:, :2]
+y = iris.target
+X = X[y != 2]
+y = y[y != 2]
+model = SVC(kernel='linear', C=1e10)
+model.fit(X, y)
+plt.figure(figsize=(8,6))
+plt.scatter(X[:, 0], X[:, 1], c=y, cmap=plt.cm.bwr, edgecolors='k')
+plt.scatter(model.support_vectors_[:,0], model.support_vectors_[:,1],
+            s=120, facecolors='none', edgecolors='k')
+ax = plt.gca()
+xlim = ax.get_xlim()
+ylim = ax.get_ylim()
+xx = np.linspace(xlim[0], xlim[1], 30)
+yy = np.linspace(ylim[0], ylim[1], 30)
+YY, XX = np.meshgrid(yy, xx)
+xy = np.vstack([XX.ravel(), YY.ravel()]).T
+Z = model.decision_function(xy).reshape(XX.shape)
+ax.contour(XX, YY, Z, colors='k', levels=[-1, 0, 1],
+           alpha=0.7, linestyles=['--', '-', '--'])
+plt.title("Hard Margin SVM (Iris Setosa vs Versicolor)")
+plt.xlabel("Sepal length")
+plt.ylabel("Sepal width")
+plt.show()
+print("Hard Margin Accuracy:", model.score(X, y))
+print("Number of Support Vectors:", len(model.support_vectors_))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn import datasets
+from sklearn.svm import SVC
+Explanation:
+
+numpy → used for numerical operations, arrays, linear algebra.
+
+matplotlib.pyplot → used for plotting graphs and visualizing data.
+
+datasets → module from scikit-learn to load example datasets, like Iris.
+
+SVC → Support Vector Classifier, the main SVM class in scikit-learn.
+
+python
+Copy code
+iris = datasets.load_iris()
+X = iris.data[:, :2]
+y = iris.target
+Explanation:
+
+datasets.load_iris() → loads the Iris flower dataset.
+
+X = iris.data[:, :2] → selects only the first 2 features (sepal length & width) for easy 2D visualization.
+
+y = iris.target → the target labels (0=Setosa, 1=Versicolor, 2=Virginica).
+
+python
+Copy code
+X = X[y != 2]
+y = y[y != 2]
+Explanation:
+
+y != 2 → removes Virginica class.
+
+After this, we have a binary classification problem: Setosa vs Versicolor.
+
+SVM requires binary classes for a simple hard-margin demo.
+
+python
+Copy code
+model = SVC(kernel='linear', C=1e10)
+model.fit(X, y)
+Explanation:
+
+SVC(kernel='linear') → uses a linear kernel, meaning SVM finds a straight line (hyperplane in higher dimensions) to separate classes.
+
+C=1e10 → a very large C, which means hard margin SVM (no misclassification allowed).
+
+model.fit(X, y) → trains the SVM on the 2D data.
+
+Support vectors are automatically chosen as the points closest to the decision boundary.
+
+python
+Copy code
+plt.figure(figsize=(8,6))
+plt.scatter(X[:, 0], X[:, 1], c=y, cmap=plt.cm.bwr, edgecolors='k')
+Explanation:
+
+plt.figure(figsize=(8,6)) → sets the size of the plot.
+
+plt.scatter(...) → plots data points.
+
+X[:,0] → x-axis (sepal length), X[:,1] → y-axis (sepal width).
+
+c=y → colors points by class.
+
+cmap=plt.cm.bwr → color map (blue/red).
+
+edgecolors='k' → black edges for points.
+
+python
+Copy code
+plt.scatter(model.support_vectors_[:,0], model.support_vectors_[:,1],
+            s=120, facecolors='none', edgecolors='k')
+Explanation:
+
+Plots support vectors (the points that define the decision boundary).
+
+s=120 → size of the marker.
+
+facecolors='none' → hollow circles to highlight them.
+
+edgecolors='k' → black border.
+
+python
+Copy code
+ax = plt.gca()
+xlim = ax.get_xlim()
+ylim = ax.get_ylim()
+Explanation:
+
+plt.gca() → gets the current axes object (allows adding contours).
+
+xlim, ylim → get current axis limits (for plotting decision boundary).
+
+python
+Copy code
+xx = np.linspace(xlim[0], xlim[1], 30)
+yy = np.linspace(ylim[0], ylim[1], 30)
+YY, XX = np.meshgrid(yy, xx)
+xy = np.vstack([XX.ravel(), YY.ravel()]).T
+Explanation:
+
+Creates a grid of points covering the plot to evaluate SVM decision function.
+
+np.linspace(start, end, 30) → 30 evenly spaced points.
+
+np.meshgrid → creates a 2D grid of X and Y coordinates.
+
+XX.ravel(), YY.ravel() → flatten grid to list of points.
+
+np.vstack(...).T → stack as a 2-column array ([[x1,y1], [x2,y2], ...]).
+
+python
+Copy code
+Z = model.decision_function(xy).reshape(XX.shape)
+Explanation:
+
+model.decision_function(xy) → returns distance of each grid point from the decision boundary.
+
+.reshape(XX.shape) → reshape to grid shape for contour plotting.
+
+python
+Copy code
+ax.contour(XX, YY, Z, colors='k', levels=[-1, 0, 1],
+           alpha=0.7, linestyles=['--', '-', '--'])
+Explanation:
+
+Plots decision boundary and margins.
+
+levels=[-1,0,1] → -1/+1 are margins, 0 is decision boundary.
+
+linestyles=['--','-','--'] → dashed lines for margins, solid for boundary.
+
+alpha=0.7 → transparency.
+
+python
+Copy code
+plt.title("Hard Margin SVM (Iris Setosa vs Versicolor)")
+plt.xlabel("Sepal length")
+plt.ylabel("Sepal width")
+plt.show()
+Explanation:
+
+Sets plot title and axes labels.
+
+plt.show() → displays the plot.
+
+python
+Copy code
+print("Hard Margin Accuracy:", model.score(X, y))
+print("Number of Support Vectors:", len(model.support_vectors_))
+Explanation:
+
+model.score(X, y) → computes accuracy (fraction of correct predictions).
+
+len(model.support_vectors_) → counts support vectors used to define the hyperplane.
+
+✅ Key Concepts / New Terms
+Term	Meaning
+SVC	Support Vector Classifier
+kernel='linear'	Linear hyperplane to separate classes
+C	Regularization parameter; large = hard margin, small = soft margin
+support_vectors_	Points closest to decision boundary, define the hyperplane
+decision_function	Distance of points from boundary (used for plotting margins)
+meshgrid	Creates 2D grid of coordinates for contour plotting
+contour	Plots decision boundary and margins on a 2D plot
+
+Summary:

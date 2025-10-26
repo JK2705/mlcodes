@@ -1,0 +1,143 @@
+
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier, AdaBoostClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+iris = load_iris()
+X = iris.data
+y = iris.target
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+rf_model = RandomForestClassifier(n_estimators=100, random_state=42)
+rf_model.fit(X_train, y_train)
+rf_preds = rf_model.predict(X_test)
+ab_model = AdaBoostClassifier(n_estimators=100, random_state=42)
+ab_model.fit(X_train, y_train)
+ab_preds = ab_model.predict(X_test)
+print("Accuracy Score:")
+print("Random Forest:", accuracy_score(y_test, rf_preds))
+print("AdaBoost:", accuracy_score(y_test, ab_preds))
+print("\nPrecision Score:")
+print("Random Forest:", precision_score(y_test, rf_preds, average='weighted'))
+print("AdaBoost:", precision_score(y_test, ab_preds, average='weighted'))
+print("\nRecall Score:")
+print("Random Forest:", recall_score(y_test, rf_preds, average='weighted'))
+print("AdaBoost:", recall_score(y_test, ab_preds, average='weighted'))
+print("\nF1 Score:")
+print("Random Forest:", f1_score(y_test, rf_preds, average='weighted'))
+print("AdaBoost:", f1_score(y_test, ab_preds, average='weighted'))
+     
+Accuracy Score:
+Random Forest: 1.0
+AdaBoost: 1.0
+
+Precision Score:
+Random Forest: 1.0
+AdaBoost: 1.0
+
+Recall Score:
+Random Forest: 1.0
+AdaBoost: 1.0
+
+F1 Score:
+Random Forest: 1.0
+AdaBoost: 1.0
+
+
+
+
+
+
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier, AdaBoostClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+Import libraries:
+
+load_iris → Iris dataset (features + target)
+
+train_test_split → splits data into training and test sets
+
+RandomForestClassifier → ensemble of decision trees, uses majority vote
+
+AdaBoostClassifier → ensemble method that boosts weak learners sequentially
+
+Metrics → to evaluate model performance
+
+python
+Copy code
+iris = load_iris()
+X = iris.data
+y = iris.target
+Load Iris dataset.
+
+X → feature columns: sepal length, sepal width, petal length, petal width.
+
+y → target classes: Setosa=0, Versicolor=1, Virginica=2.
+
+python
+Copy code
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+Split dataset: 70% training, 30% testing.
+
+random_state=42 ensures reproducible results.
+
+python
+Copy code
+rf_model = RandomForestClassifier(n_estimators=100, random_state=42)
+rf_model.fit(X_train, y_train)
+rf_preds = rf_model.predict(X_test)
+Create Random Forest model with 100 trees.
+
+fit() trains model on training data.
+
+predict() generates predictions for test set.
+
+python
+Copy code
+ab_model = AdaBoostClassifier(n_estimators=100, random_state=42)
+ab_model.fit(X_train, y_train)
+ab_preds = ab_model.predict(X_test)
+Create AdaBoost model with 100 boosting rounds.
+
+fit() trains AdaBoost on training data.
+
+predict() generates predictions for test set.
+
+python
+Copy code
+print("Accuracy Score:")
+print("Random Forest:", accuracy_score(y_test, rf_preds))
+print("AdaBoost:", accuracy_score(y_test, ab_preds))
+Accuracy → fraction of correct predictions.
+
+python
+Copy code
+print("\nPrecision Score:")
+print("Random Forest:", precision_score(y_test, rf_preds, average='weighted'))
+print("AdaBoost:", precision_score(y_test, ab_preds, average='weighted'))
+Precision → correct positive predictions / total predicted positives.
+
+average='weighted' → accounts for class imbalance.
+
+python
+Copy code
+print("\nRecall Score:")
+print("Random Forest:", recall_score(y_test, rf_preds, average='weighted'))
+print("AdaBoost:", recall_score(y_test, ab_preds, average='weighted'))
+Recall → correct positive predictions / total actual positives.
+
+python
+Copy code
+print("\nF1 Score:")
+print("Random Forest:", f1_score(y_test, rf_preds, average='weighted'))
+print("AdaBoost:", f1_score(y_test, ab_preds, average='weighted'))
+F1 Score → harmonic mean of precision and recall.
+
+
+
+
+
+
+

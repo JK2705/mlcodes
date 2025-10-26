@@ -1,0 +1,280 @@
+
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+df = pd.read_csv("loan_data_500.csv")
+df['person_education'] = LabelEncoder().fit_transform(df['person_education'])
+X = df[['person_education', 'person_income', 'loan_amnt', 'credit_score']].values
+y = df['loan_status'].values
+X = StandardScaler().fit_transform(X)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+def step_binary(x):
+    return 1 if x >= 0 else 0
+def step_bipolar(x):
+    return 1 if x >= 0 else -1
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+def bipolar_sigmoid(x):
+    return (2 / (1 + np.exp(-x))) - 1
+
+class Perceptron:
+    def __init__(self, learning_rate=0.01, epochs=1000, activation="step_binary"):
+        self.lr = learning_rate
+        self.epochs = epochs
+        self.activation = activation
+
+    def fit(self, X, y):
+        self.weights = np.zeros(X.shape[1])
+        self.bias = 0
+        for _ in range(self.epochs):
+            for xi, target in zip(X, y):
+                net = self.net_input(xi)
+                pred = self.activate(net)
+                update = self.lr * (target - pred)
+                self.weights += update * xi
+                self.bias += update
+
+    def net_input(self, X):
+        return np.dot(X, self.weights) + self.bias
+
+    def activate(self, x):
+        if self.activation == "step_binary":
+            return step_binary(x)
+        elif self.activation == "step_bipolar":
+            return step_bipolar(x)
+        elif self.activation == "sigmoid":
+            return 1 if sigmoid(x) >= 0.5 else 0
+        elif self.activation == "bipolar_sigmoid":
+            return 1 if bipolar_sigmoid(x) >= 0 else -1
+        else:
+            raise ValueError("Invalid activation function")
+
+    def predict(self, X):
+        if len(X.shape) == 1:
+            return self.activate(self.net_input(X))
+        return np.array([self.activate(self.net_input(xi)) for xi in X])
+
+for act in ["step_binary", "step_bipolar", "sigmoid", "bipolar_sigmoid"]:
+    perceptron = Perceptron(learning_rate=0.01, epochs=1000, activation=act)
+    perceptron.fit(X_train, y_train)
+    y_pred = perceptron.predict(X_test)
+    if act in ["step_bipolar", "bipolar_sigmoid"]:
+        y_test_adj = np.where(y_test == 0, -1, 1)
+    else:
+        y_test_adj = y_test
+    acc = accuracy_score(y_test_adj, y_pred)
+    prec = precision_score(y_test_adj, y_pred)
+    rec = recall_score(y_test_adj, y_pred)
+    f1 = f1_score(y_test_adj, y_pred)
+
+    print(f"\nActivation: {act}")
+    print("Final Weights:", np.round(perceptron.weights, 2))
+    print("Final Bias:", round(perceptron.bias, 2))
+    print("Accuracy :", round(acc * 100, 2), "%")
+    print("Precision:", round(prec * 100, 2), "%")
+    print("Recall   :", round(rec * 100, 2), "%")
+    print("F1 Score :", round(f1 * 100, 2), "%")
+     
+Activation: step_binary
+Final Weights: [ 0.02 -0.01 -0.    0.  ]
+Final Bias: -0.01
+Accuracy : 46.0 %
+Precision: 69.44 %
+Recall   : 36.76 %
+F1 Score : 48.08 %
+
+Activation: step_bipolar
+Final Weights: [-0.    0.    0.02  0.01]
+Final Bias: 0.04
+Accuracy : 68.0 %
+Precision: 68.37 %
+Recall   : 98.53 %
+F1 Score : 80.72 %
+
+Activation: sigmoid
+Final Weights: [ 0.02 -0.01 -0.    0.  ]
+Final Bias: -0.01
+Accuracy : 46.0 %
+Precision: 69.44 %
+Recall   : 36.76 %
+F1 Score : 48.08 %
+
+Activation: bipolar_sigmoid
+Final Weights: [-0.    0.    0.02  0.01]
+Final Bias: 0.04
+Accuracy : 68.0 %
+Precision: 68.37 %
+Recall   : 98.53 %
+F1 Score : 80.72 %
+
+
+
+
+
+
+
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+Import NumPy for numeric computations and pandas for handling data.
+
+train_test_split → splits dataset into training and testing sets.
+
+LabelEncoder → converts categorical values into numbers (e.g., "Bachelor" → 0, "Master" → 1).
+
+StandardScaler → scales numeric features to zero mean and unit variance (helps perceptron learn faster).
+
+accuracy_score, precision_score, recall_score, f1_score → evaluate model performance.
+
+python
+Copy code
+df = pd.read_csv("loan_data_500.csv")
+df['person_education'] = LabelEncoder().fit_transform(df['person_education'])
+X = df[['person_education', 'person_income', 'loan_amnt', 'credit_score']].values
+y = df['loan_status'].values
+X = StandardScaler().fit_transform(X)
+Load dataset and encode education column into numbers.
+
+X → features used for prediction.
+
+y → target variable (loan approved=1, not approved=0).
+
+Scale features using StandardScaler.
+
+python
+Copy code
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+Split data: 80% training, 20% testing.
+
+random_state → ensures the split is reproducible.
+
+python
+Copy code
+def step_binary(x):
+    return 1 if x >= 0 else 0
+def step_bipolar(x):
+    return 1 if x >= 0 else -1
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+def bipolar_sigmoid(x):
+    return (2 / (1 + np.exp(-x))) - 1
+Defines four different activation functions:
+
+step_binary → classic 0/1 output
+
+step_bipolar → -1/1 output
+
+sigmoid → smooth output [0,1]
+
+bipolar_sigmoid → smooth output [-1,1]
+
+python
+Copy code
+class Perceptron:
+    def __init__(self, learning_rate=0.01, epochs=1000, activation="step_binary"):
+        self.lr = learning_rate
+        self.epochs = epochs
+        self.activation = activation
+Perceptron class with configurable learning rate, epochs, and activation function.
+
+python
+Copy code
+def fit(self, X, y):
+    self.weights = np.zeros(X.shape[1])
+    self.bias = 0
+    for _ in range(self.epochs):
+        for xi, target in zip(X, y):
+            net = self.net_input(xi)
+            pred = self.activate(net)
+            update = self.lr * (target - pred)
+            self.weights += update * xi
+            self.bias += update
+fit() trains the perceptron.
+
+weights → initialized to zeros.
+
+Loop over epochs and training data:
+
+net_input → weighted sum + bias
+
+activate → convert sum into output (0,1 or -1,1)
+
+Update weights using Perceptron learning rule:
+weights += lr * (target - pred) * input
+bias += lr * (target - pred)
+
+python
+Copy code
+def net_input(self, X):
+    return np.dot(X, self.weights) + self.bias
+Computes the weighted sum (input·weights + bias).
+
+python
+Copy code
+def activate(self, x):
+    if self.activation == "step_binary":
+        return step_binary(x)
+    elif self.activation == "step_bipolar":
+        return step_bipolar(x)
+    elif self.activation == "sigmoid":
+        return 1 if sigmoid(x) >= 0.5 else 0
+    elif self.activation == "bipolar_sigmoid":
+        return 1 if bipolar_sigmoid(x) >= 0 else -1
+    else:
+        raise ValueError("Invalid activation function")
+Chooses which activation function to use.
+
+Sigmoid outputs [0,1], so thresholded at 0.5.
+
+Bipolar sigmoid outputs [-1,1], thresholded at 0.
+
+python
+Copy code
+def predict(self, X):
+    if len(X.shape) == 1:
+        return self.activate(self.net_input(X))
+    return np.array([self.activate(self.net_input(xi)) for xi in X])
+Predicts for single input or array of inputs.
+
+python
+Copy code
+for act in ["step_binary", "step_bipolar", "sigmoid", "bipolar_sigmoid"]:
+    perceptron = Perceptron(learning_rate=0.01, epochs=1000, activation=act)
+    perceptron.fit(X_train, y_train)
+    y_pred = perceptron.predict(X_test)
+    if act in ["step_bipolar", "bipolar_sigmoid"]:
+        y_test_adj = np.where(y_test == 0, -1, 1)
+    else:
+        y_test_adj = y_test
+    acc = accuracy_score(y_test_adj, y_pred)
+    prec = precision_score(y_test_adj, y_pred)
+    rec = recall_score(y_test_adj, y_pred)
+    f1 = f1_score(y_test_adj, y_pred)
+
+    print(f"\nActivation: {act}")
+    print("Final Weights:", np.round(perceptron.weights, 2))
+    print("Final Bias:", round(perceptron.bias, 2))
+    print("Accuracy :", round(acc * 100, 2), "%")
+    print("Precision:", round(prec * 100, 2), "%")
+    print("Recall   :", round(rec * 100, 2), "%")
+    print("F1 Score :", round(f1 * 100, 2), "%")
+Loops over all four activations.
+
+Trains perceptron on training data.
+
+Predicts on test data.
+
+Adjusts test labels for bipolar activations.
+
+Computes Accuracy, Precision, Recall, F1 Score.
+
+Prints weights, bias, and performance metrics.
+

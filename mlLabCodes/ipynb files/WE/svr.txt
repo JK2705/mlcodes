@@ -1,0 +1,188 @@
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.svm import SVR
+
+rng = np.random.RandomState(42)
+X = np.sort(5 * rng.rand(100, 1), axis=0)
+y = np.sin(X).ravel() + rng.normal(0, 0.1, X.shape[0])
+
+svr_lin = SVR(kernel='linear', C=100)
+svr_poly = SVR(kernel='poly', C=100, degree=3, epsilon=0.1)
+svr_rbf = SVR(kernel='rbf', C=100, gamma=0.1, epsilon=0.1)
+
+y_lin = svr_lin.fit(X, y).predict(X)
+y_poly = svr_poly.fit(X, y).predict(X)
+y_rbf = svr_rbf.fit(X, y).predict(X)
+
+plt.scatter(X, y, color='darkorange', label='Data')
+plt.plot(X, y_lin, color='green', label='Linear SVR')
+plt.plot(X, y_poly, color='blue', label='Polynomial SVR')
+plt.plot(X, y_rbf, color='red', label='RBF SVR')
+plt.xlabel("X")
+plt.ylabel("y")
+plt.title("Support Vector Regression on Non-linear Data")
+plt.legend()
+plt.show()
+
+
+
+
+
+
+1️⃣ Import libraries
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.svm import SVR
+
+
+numpy → used for numerical operations and generating random data.
+
+matplotlib.pyplot → used to plot the data and regression curves.
+
+sklearn.svm.SVR → Support Vector Regression model (like SVM but for continuous outputs).
+
+2️⃣ Random number generator
+rng = np.random.RandomState(42)
+
+
+np.random.RandomState(42) → creates a random generator with a fixed seed (42).
+
+Using the same seed ensures reproducibility — every run gives the same random numbers.
+
+3️⃣ Generate random X values
+X = np.sort(5 * rng.rand(100, 1), axis=0)
+
+
+rng.rand(100, 1) → generates 100 random values between 0 and 1, shaped as a 100×1 column vector.
+
+Multiply by 5 → scales values between 0 and 5.
+
+np.sort(..., axis=0) → sorts the X values in ascending order (for a clean curve when plotting).
+✅ Example: [[0.1], [0.5], [1.2], ..., [4.9]]
+
+4️⃣ Create target (y) values
+y = np.sin(X).ravel() + rng.normal(0, 0.1, X.shape[0])
+
+
+Let’s break this down:
+
+np.sin(X) → applies the sine function to each X value → gives a wavy pattern.
+
+.ravel() → converts the 2D array (100×1) into a 1D array of 100 values.
+
+rng.normal(0, 0.1, X.shape[0]) → adds Gaussian noise with:
+
+mean = 0
+
+standard deviation = 0.1
+
+100 random noise values
+
++ adds the noise to the sine curve, making data slightly imperfect (realistic).
+✅ This creates non-linear regression data.
+
+5️⃣ Create three different SVR models
+(a) Linear Kernel
+svr_lin = SVR(kernel='linear', C=100)
+
+
+kernel='linear' → uses a straight-line (linear) model.
+
+C=100 → regularization parameter:
+
+Large C = less regularization (model tries to fit data more exactly).
+
+Small C = more regularization (smoother line, allows some errors).
+
+(b) Polynomial Kernel
+svr_poly = SVR(kernel='poly', C=100, degree=3, epsilon=0.1)
+
+
+kernel='poly' → uses a polynomial curve.
+
+degree=3 → cubic polynomial (adds flexibility).
+
+epsilon=0.1 → margin of tolerance; small errors inside this zone are ignored.
+(It defines the “ε-insensitive tube” — small deviations don’t count as errors.)
+
+(c) Radial Basis Function (RBF) Kernel
+svr_rbf = SVR(kernel='rbf', C=100, gamma=0.1, epsilon=0.1)
+
+
+kernel='rbf' → non-linear Gaussian (bell-shaped) kernel, very flexible.
+
+gamma=0.1 → controls how far influence of one training point reaches:
+
+Low γ → smoother curve.
+
+High γ → very wiggly curve (overfits).
+
+C and epsilon work same as above.
+
+6️⃣ Fit models and predict
+(a)
+y_lin = svr_lin.fit(X, y).predict(X)
+
+
+fit(X, y) → trains the model on the input X and target y.
+
+predict(X) → predicts y values for the same X to visualize regression curve.
+
+Saves the predicted values in y_lin.
+
+Same logic for polynomial and RBF:
+
+y_poly = svr_poly.fit(X, y).predict(X)
+y_rbf = svr_rbf.fit(X, y).predict(X)
+
+7️⃣ Plot actual data points
+plt.scatter(X, y, color='darkorange', label='Data')
+
+
+plt.scatter() → plots actual training points as orange dots.
+
+label='Data' → label for the legend.
+
+8️⃣ Plot predicted regression lines
+plt.plot(X, y_lin, color='green', label='Linear SVR')
+plt.plot(X, y_poly, color='blue', label='Polynomial SVR')
+plt.plot(X, y_rbf, color='red', label='RBF SVR')
+
+
+Each line shows predictions from a different model:
+
+Green → linear SVR (straight)
+
+Blue → polynomial SVR (curvy cubic)
+
+Red → RBF SVR (smooth and adaptive curve)
+
+All use the same X axis for comparison.
+
+9️⃣ Label axes and title
+plt.xlabel("X")
+plt.ylabel("y")
+plt.title("Support Vector Regression on Non-linear Data")
+
+
+Adds axis labels and a title for clarity.
+
+🔟 Show legend and plot
+plt.legend()
+plt.show()
+
+
+plt.legend() → displays the color labels for each model.
+
+plt.show() → renders the plot visually.
+
+📊 What You’ll See in the Graph
+
+Orange dots → real data (sin wave + noise)
+
+Green line (Linear SVR) → straight line — fits roughly through middle
+
+Blue line (Polynomial SVR) → flexible cubic curve — tries to match wavy pattern
+
+Red line (RBF SVR) → smooth wave — best fits the non-linear pattern

@@ -1,0 +1,62 @@
+
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score
+
+class PerceptronMultiClass:
+    def __init__(self, n_classes, n_features, lr=0.01, epochs=1000):
+        self.n_classes = n_classes
+        self.lr = lr
+        self.epochs = epochs
+        # One weight vector + bias per class
+        self.w = np.zeros((n_classes, n_features))
+        self.b = np.zeros(n_classes)
+
+    def predict(self, x):
+        # Calculate scores for each class
+        scores = np.dot(self.w, x) + self.b
+        return np.argmax(scores)  # class with highest score
+
+    def train(self, X, y):
+        for _ in range(self.epochs):
+            errors = 0
+            for xi, yi in zip(X, y):
+                scores = np.dot(self.w, xi) + self.b
+                pred = np.argmax(scores)
+                if pred != yi:
+                    errors += 1
+                    # Update weights and bias for true class
+                    self.w[yi] += self.lr * xi
+                    self.b[yi] += self.lr
+                    # Update weights and bias for predicted (wrong) class
+                    self.w[pred] -= self.lr * xi
+                    self.b[pred] -= self.lr
+            if errors == 0:
+                break
+
+# Load dataset
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+# Scale features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=0.2, random_state=42)
+
+# Create model
+model = PerceptronMultiClass(n_classes=3, n_features=X.shape[1], lr=0.01, epochs=1000)
+
+# Train
+model.train(X_train, y_train)
+
+# Predict
+y_pred = np.array([model.predict(xi) for xi in X_test])
+
+print("Multiclass classification accuracy:", accuracy_score(y_test, y_pred))
+Multiclass classification accuracy: 0.9666666666666667
+ 

@@ -1,0 +1,168 @@
+import pandas as pd
+import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error, r2_score
+
+# --- Load data ---
+data = pd.read_csv("HousingData.csv")  # Boston Housing dataset
+data = data.dropna()                   # remove missing values
+
+# --- Features and Target ---
+X = data.drop("MEDV", axis=1)  # all columns except target
+y = data["MEDV"]               # target column (house price in 1000s USD)
+feature_names = list(X.columns)
+
+# --- Train Linear Regression model ---
+model = LinearRegression()
+model.fit(X, y)
+
+# --- Custom input for prediction ---
+# Each number corresponds to one feature in the dataset
+custom_input = [0.1, 18.0, 2.31, 0, 0.538, 6.575, 65.2, 4.09, 1, 296, 15.3, 396.9, 4.98]
+custom_df = pd.DataFrame([custom_input], columns=feature_names)
+
+# --- Make prediction ---
+predicted_price = model.predict(custom_df)[0]
+
+# --- Print regression equation ---
+equation = f"y = {model.intercept_:.2f}"
+for coef, name in zip(model.coef_, feature_names):
+    equation += f" + ({coef:.2f} * {name})"
+
+# --- Output ---
+print("Regression Line Equation:")
+print(equation)
+print(f"\nPredicted House Price for custom input: {predicted_price:.2f} (in 1000s USD)")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import pandas as pd
+import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error, r2_score
+Explanation:
+
+pandas as pd → used for handling tables of data (dataframes).
+
+numpy as np → used for numerical operations (arrays, math).
+
+LinearRegression → scikit-learn class to fit a line that predicts a continuous value.
+
+train_test_split → splits dataset into training and testing sets (not used in your code yet).
+
+mean_squared_error, r2_score → metrics to check how good your model is (also not used yet).
+
+python
+Copy code
+data = pd.read_csv("HousingData.csv")  # Boston Housing dataset
+data = data.dropna()                   # remove missing values
+Explanation:
+
+pd.read_csv() → reads a CSV file into a DataFrame.
+
+data.dropna() → removes any rows with missing values, so the model doesn’t break.
+
+python
+Copy code
+X = data.drop("MEDV", axis=1)  # all columns except target
+y = data["MEDV"]               # target column (house price in 1000s USD)
+feature_names = list(X.columns)
+Explanation:
+
+X → features (independent variables) used to predict the target.
+
+y → target (dependent variable) — the thing we want to predict, i.e., house price.
+
+feature_names = list(X.columns) → stores all column names of features so you can later label coefficients in the regression equation.
+
+axis=1 → tells drop to remove a column (axis=0 would remove a row).
+
+python
+Copy code
+model = LinearRegression()
+model.fit(X, y)
+Explanation:
+
+LinearRegression() → creates a linear regression model object.
+
+model.fit(X, y) → trains the model by finding the best line/plane in 13-dimensional space that predicts y from X.
+
+Inside: it calculates intercept (b₀) and coefficients (b₁…b₁₃).
+
+python
+Copy code
+custom_input = [0.1, 18.0, 2.31, 0, 0.538, 6.575, 65.2, 4.09, 1, 296, 15.3, 396.9, 4.98]
+custom_df = pd.DataFrame([custom_input], columns=feature_names)
+Explanation:
+
+custom_input → a list of numbers for one house, each number corresponds to one feature in the dataset.
+
+pd.DataFrame([custom_input], columns=feature_names) → converts this list into a DataFrame with proper column names, because model.predict expects a DataFrame or array with the same feature names/order as training data.
+
+Important: [custom_input] → double brackets make it a 2D array (1 row, 13 columns).
+
+python
+Copy code
+predicted_price = model.predict(custom_df)[0]
+Explanation:
+
+model.predict(custom_df) → predicts house price using the trained model for the given custom input.
+
+[0] → extracts the single number from the array of predictions.
+
+python
+Copy code
+equation = f"y = {model.intercept_:.2f}"
+for coef, name in zip(model.coef_, feature_names):
+    equation += f" + ({coef:.2f} * {name})"
+Explanation:
+
+model.intercept_ → the intercept (b₀) of the regression line.
+
+model.coef_ → list of coefficients (b₁…b₁₃) for each feature.
+
+zip(model.coef_, feature_names) → pairs each coefficient with its feature name, so we can write the equation nicely.
+
+f"{coef:.2f}" → formats coefficient to 2 decimal places.
+
+equation → builds a human-readable regression equation like:
+
+ini
+Copy code
+y = 36.12 + (0.5 * CRIM) + (-1.2 * ZN) + ... 
+python
+Copy code
+print("Regression Line Equation:")
+print(equation)
+print(f"\nPredicted House Price for custom input: {predicted_price:.2f} (in 1000s USD)")
+Explanation:
+
+Prints the full regression equation.
+
+Prints the predicted price for your custom input.
+
+:.2f → keeps the number to 2 decimal places.
+
+✅ Summary of Key Points / New Words
+Term	Meaning
+dropna()	Remove rows with missing values
+axis=1	Drop columns instead of rows
+fit()	Train the model
+predict()	Make prediction using trained model
+intercept_	The “b₀” in y = b₀ + b₁x₁ + …
+coef_	List of coefficients (b₁…b₁₃)
+zip()	Pairs two lists together (coef & feature names)
+pd.DataFrame([custom_input], columns=feature_names)	Converts list to 1-row dataframe with column names

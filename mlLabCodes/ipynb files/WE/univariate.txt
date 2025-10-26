@@ -1,0 +1,229 @@
+import numpy as np
+from scipy import stats
+
+heights = [160, 165, 172, 155, 172, 168, 175, 162, 158, 169]
+
+mean = np.mean(heights)
+median = np.median(heights)
+mode = stats.mode(heights, keepdims=True)[0][0]
+variance = np.var(heights, ddof=1)
+std_dev = np.std(heights, ddof=1)
+q1 = np.percentile(heights, 25)
+q3 = np.percentile(heights, 75)
+iqr = q3 - q1
+skewness = stats.skew(heights)
+kurtosis = stats.kurtosis(heights)
+
+print(f"Mean: {mean:.2f}")
+print(f"Median: {median}")
+print(f"Mode: {mode}")
+print(f"Variance: {variance:.2f}")
+print(f"Standard Deviation: {std_dev:.2f}")
+print(f"Q1: {q1}")
+print(f"Q3: {q3}")
+print(f"IQR: {iqr}")
+print(f"Skewness: {skewness:.2f}")
+print(f"Kurtosis: {kurtosis:.2f}")
+
+
+
+
+
+
+
+
+
+Importing libraries
+import numpy as np
+from scipy import stats
+
+
+numpy → a numerical computation library that handles arrays and statistical functions.
+
+scipy.stats → provides advanced statistical operations like mode, skewness, and kurtosis.
+
+2️⃣ Dataset
+heights = [160, 165, 172, 155, 172, 168, 175, 162, 158, 169]
+
+
+This list contains 10 students’ heights in centimeters.
+
+You’ll analyze this list to understand its distribution.
+
+3️⃣ Mean (Average)
+mean = np.mean(heights)
+
+
+np.mean() calculates the average:
+
+mean
+=
+sum of all heights
+number of heights
+mean=
+number of heights
+sum of all heights
+	​
+
+
+Output → 165.6 cm
+
+4️⃣ Median (Middle value)
+median = np.median(heights)
+
+
+np.median() automatically:
+
+Sorts the list
+
+Finds the middle value (or average of the two middle values if even count)
+
+Output → 166.5 cm
+
+5️⃣ Mode (Most frequent value)
+mode = stats.mode(heights, keepdims=True)[0][0]
+
+
+stats.mode() finds the value that occurs most frequently.
+
+keepdims=True prevents a warning in newer SciPy versions (it maintains array shape).
+
+[0][0] extracts the actual mode value from the returned array.
+
+✅ Output → 172
+
+6️⃣ Variance (Data spread)
+variance = np.var(heights, ddof=1)
+
+
+np.var() calculates variance, which measures how far data points are from the mean.
+
+Formula:
+
+𝑠
+2
+=
+∑
+(
+𝑥
+𝑖
+−
+𝑥
+ˉ
+)
+2
+𝑛
+−
+1
+s
+2
+=
+n−1
+∑(x
+i
+	​
+
+−
+x
+ˉ
+)
+2
+	​
+
+
+ddof=1 makes it sample variance (not population).
+
+Output → 44.71
+
+7️⃣ Standard Deviation (Spread in same unit)
+std_dev = np.std(heights, ddof=1)
+
+
+np.std() gives the square root of variance:
+
+𝑠
+=
+𝑠
+2
+s=
+s
+2
+	​
+
+
+It represents how much each height deviates (on average) from the mean.
+
+Output → 6.69 cm
+
+8️⃣ Quartiles (Q1 and Q3)
+q1 = np.percentile(heights, 25)
+q3 = np.percentile(heights, 75)
+
+
+np.percentile() finds the value below which a given percentage of data falls:
+
+Q1 = 25th percentile → 25% of data is below this.
+
+Q3 = 75th percentile → 75% of data is below this.
+
+Outputs:
+
+Q1 → 160.5 cm
+
+Q3 → 171.25 cm
+
+9️⃣ Interquartile Range (IQR)
+iqr = q3 - q1
+
+
+Measures the spread of the middle 50% of data.
+
+𝐼
+𝑄
+𝑅
+=
+𝑄
+3
+−
+𝑄
+1
+IQR=Q3−Q1
+
+Output → 10.75 cm
+
+🔟 Skewness (Symmetry of distribution)
+skewness = stats.skew(heights)
+
+
+Measures asymmetry of data:
+
+0 → perfectly symmetric
+
++ve → right-skewed (tail to right)
+
+−ve → left-skewed (tail to left)
+
+Output → −0.21, slightly left-skewed.
+
+1️⃣1️⃣ Kurtosis (Peakedness)
+kurtosis = stats.kurtosis(heights)
+
+
+Measures how peaked or flat the distribution is:
+
+0 → normal (mesokurtic)
+
++ve → sharper peak (leptokurtic)
+
+−ve → flatter (platykurtic)
+
+Output → −1.23, meaning flatter than normal.
+
+1️⃣2️⃣ Displaying results
+print(f"Mean: {mean:.2f}")
+...
+
+
+Each line prints a metric, formatted to two decimal places using :.2f.
+
+f-string formatting is clean and readable.

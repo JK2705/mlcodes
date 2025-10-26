@@ -1,0 +1,179 @@
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score
+
+# Load dataset
+df = pd.read_excel("student_dataset.xls")
+X = df.iloc[:, 1:-1]  # feature columns (marks)
+y = df['Result']       # target column (Pass=1, Fail=0)
+
+# Scale features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Define models
+models = {
+    "Lasso (L1)": LogisticRegression(penalty='l1', solver='liblinear'),
+    "Ridge (L2)": LogisticRegression(penalty='l2', solver='liblinear'),
+    "Elastic Net": LogisticRegression(penalty='elasticnet', solver='saga', l1_ratio=0.5, max_iter=10000)
+}
+
+# Train and print accuracy
+for name, model in models.items():
+    model.fit(X_scaled, y)
+    acc = accuracy_score(y, model.predict(X_scaled))
+    print(f"{name} Accuracy: {acc*100:.2f}%")
+
+# Predict for a student in dataset
+index = 10
+sample_scaled = scaler.transform([X.iloc[index]])
+print("\nPrediction for student at index", index)
+for name, model in models.items():
+    print(f"{name}: {'Pass' if model.predict(sample_scaled)[0]==1 else 'Fail'}")
+
+# Predict for new user input
+user_marks = [60, 58, 55, 50, 65]
+user_scaled = scaler.transform([user_marks])
+print("\nPrediction for user input:", user_marks)
+for name, model in models.items():
+    print(f"{name}: {'Pass' if model.predict(user_scaled)[0]==1 else 'Fail'}")
+
+
+
+
+
+
+
+
+
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score
+Explanation:
+
+pandas as pd → handles tables of data (DataFrames).
+
+LogisticRegression → scikit-learn class for binary classification (Pass/Fail).
+
+StandardScaler → scales features to mean=0, std=1, which helps models converge faster.
+
+accuracy_score → evaluates how many predictions are correct.
+
+python
+Copy code
+df = pd.read_excel("student_dataset.xls")
+X = df.iloc[:, 1:-1]  # feature columns (marks)
+y = df['Result']       # target column (Pass=1, Fail=0)
+Explanation:
+
+pd.read_excel() → loads Excel file into a DataFrame.
+
+X = df.iloc[:, 1:-1] → selects all rows (:) and columns from 2nd to second-last (1:-1). These are the marks in subjects, the input features.
+
+y = df['Result'] → selects the target column, which is Pass=1 or Fail=0.
+
+python
+Copy code
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+Explanation:
+
+StandardScaler() → creates a scaler object to normalize features.
+
+scaler.fit_transform(X) → calculates mean and std for each feature (fit) and transforms the data to (x - mean)/std.
+
+Why? Logistic regression works better when features are on similar scales.
+
+python
+Copy code
+models = {
+    "Lasso (L1)": LogisticRegression(penalty='l1', solver='liblinear'),
+    "Ridge (L2)": LogisticRegression(penalty='l2', solver='liblinear'),
+    "Elastic Net": LogisticRegression(penalty='elasticnet', solver='saga', l1_ratio=0.5, max_iter=10000)
+}
+Explanation:
+
+We define three logistic regression models in a dictionary:
+
+Lasso (L1) → can shrink some coefficients to zero, ignores less important subjects.
+
+Ridge (L2) → keeps all coefficients but penalizes large values.
+
+Elastic Net → combination of L1 + L2, balances shrinkage and selection.
+
+penalty → type of regularization (L1, L2, or Elastic Net).
+
+solver → algorithm to compute coefficients (liblinear for L1/L2, saga for Elastic Net).
+
+l1_ratio → balance between L1 and L2 in Elastic Net (0.5 = 50%-50%).
+
+max_iter → maximum iterations for convergence.
+
+python
+Copy code
+for name, model in models.items():
+    model.fit(X_scaled, y)
+    acc = accuracy_score(y, model.predict(X_scaled))
+    print(f"{name} Accuracy: {acc*100:.2f}%")
+Explanation:
+
+Loops over each model in the dictionary: name = "Lasso", "Ridge", etc., model = actual model object.
+
+model.fit(X_scaled, y) → trains the model on all scaled data.
+
+model.predict(X_scaled) → predicts Pass/Fail for all students in the dataset.
+
+accuracy_score(y, predictions) → calculates percentage of correct predictions.
+
+f"{acc*100:.2f}%" → formats the accuracy as percentage with 2 decimal places.
+
+python
+Copy code
+index = 10
+sample_scaled = scaler.transform([X.iloc[index]])
+print("\nPrediction for student at index", index)
+for name, model in models.items():
+    print(f"{name}: {'Pass' if model.predict(sample_scaled)[0]==1 else 'Fail'}")
+Explanation:
+
+index = 10 → we pick the 11th student in the dataset.
+
+X.iloc[index] → selects row for that student (their marks).
+
+[X.iloc[index]] → double brackets make it 2D array (required for predict).
+
+scaler.transform(...) → scales the marks same way as training data.
+
+Loop predicts Pass or Fail using all three models.
+
+'Pass' if ... else 'Fail' → converts 1/0 prediction into readable text.
+
+python
+Copy code
+user_marks = [60, 58, 55, 50, 65]
+user_scaled = scaler.transform([user_marks])
+print("\nPrediction for user input:", user_marks)
+for name, model in models.items():
+    print(f"{name}: {'Pass' if model.predict(user_scaled)[0]==1 else 'Fail'}")
+Explanation:
+
+user_marks → new input from user (marks in 5 subjects).
+
+[user_marks] → convert to 2D array, required for predict().
+
+scaler.transform() → scale using the same mean and std as training data.
+
+Predicts Pass/Fail using all three models and prints it.
+
+✅ Key New Words / Functions
+Term	Meaning
+StandardScaler()	Normalizes features to mean 0, std 1
+penalty	Type of regularization (L1, L2, Elastic Net)
+solver	Algorithm to calculate coefficients
+l1_ratio	Balance between L1 and L2 for Elastic Net
+max_iter	Max iterations for solver to converge
+accuracy_score	% of correct predictions
+[X.iloc[index]]	Makes a single row into 2D array
+'Pass' if ... else 'Fail'	Converts numeric prediction to readable text

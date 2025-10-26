@@ -1,0 +1,62 @@
+
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score
+
+def step(x, th=0):
+    return 1 if x >= th else 0
+
+class Perceptron:
+    def __init__(self, w, b=0, lr=0.01, epochs=1000, th=0):
+        self.w = np.array(w, dtype=float)
+        self.b = float(b)
+        self.lr = lr
+        self.epochs = epochs
+        self.th = th
+
+    def predict(self, x):
+        return step(np.dot(x, self.w) + self.b, self.th)
+
+    def train(self, X, y):
+        for _ in range(self.epochs):
+            errors = 0
+            for xi, yi in zip(X, y):
+                e = yi - self.predict(xi)
+                if e != 0:
+                    self.b += self.lr * e
+                    self.w += self.lr * e * xi
+                    errors += 1
+            if errors == 0:
+                break
+
+# Load Iris dataset
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+# Keep only two classes (0 and 1)
+binary_mask = y != 2
+X_bin = X[binary_mask]
+y_bin = y[binary_mask]
+
+# Scale features for better convergence
+scaler = StandardScaler()
+X_bin = scaler.fit_transform(X_bin)
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(X_bin, y_bin, test_size=0.2, random_state=42)
+
+# Initialize weights to zeros (number of features)
+p = Perceptron(w=[0.0]*X.shape[1], epochs=1000, lr=0.01)
+
+# Train
+p.train(X_train, y_train)
+
+# Predict on test set
+y_pred = np.array([p.predict(xi) for xi in X_test])
+
+print("Binary classification accuracy:", accuracy_score(y_test, y_pred))
+Binary classification accuracy: 1.0
+ 

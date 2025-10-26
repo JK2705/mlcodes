@@ -1,0 +1,205 @@
+
+
+import numpy as np
+def step_function(x, threshold):
+    return 1 if x >= threshold else 0
+class Perceptron:
+    def __init__(self, input_size, weights, bias, learning_rate=0.1, epochs=100, threshold=0):
+        self.weights = np.array([bias] + weights)
+        self.learning_rate = learning_rate
+        self.epochs = epochs
+        self.threshold = threshold
+    def predict(self, inputs):
+        summation = np.dot(inputs, self.weights[1:]) + self.weights[0]
+        return step_function(summation, self.threshold)
+    def train(self, training_inputs, labels):
+        for epoch in range(1, self.epochs + 1):
+            errors = 0
+            for inputs, label in zip(training_inputs, labels):
+                prediction = self.predict(inputs)
+                error = label - prediction
+                if error != 0:
+                    self.weights[1:] += self.learning_rate * error * inputs
+                    self.weights[0] += self.learning_rate * error
+                    errors += 1
+            if errors == 0:
+                return epoch
+        return self.epochs
+training_inputs = np.array([
+    [0, 0],
+    [0, 1],
+    [1, 0],
+    [1, 1]
+])
+labels = np.array([0, 0, 0, 1])
+w1 = float(input("Enter initial weight w1: "))
+w2 = float(input("Enter initial weight w2: "))
+bias = float(input("Enter initial bias: "))
+learning_rate = float(input("Enter learning rate: "))
+threshold = float(input("Enter threshold for activation: "))
+perceptron = Perceptron(2,[w1,w2],bias,learning_rate,100,threshold)
+converged_epoch = perceptron.train(training_inputs, labels)
+print("\nFinal trained weights (bias first):", perceptron.weights)
+print("Converged at epoch:", converged_epoch)
+print("\nTesting AND gate:")
+for inputs in training_inputs:
+    print(f"{inputs} -> {perceptron.predict(inputs)}")
+
+     
+Enter initial weight w1: 0.4
+Enter initial weight w2: 0.5
+Enter initial bias: 0
+Enter learning rate: 0.7
+Enter threshold for activation: 0.3
+
+Final trained weights (bias first): [-2.1  1.8  1.2]
+Converged at epoch: 8
+
+Testing AND gate:
+[0 0] -> 0
+[0 1] -> 0
+[1 0] -> 0
+[1 1] -> 1
+
+
+
+
+
+import numpy as np
+NumPy is used for numerical operations and arrays. Here it helps with vectorized calculations, like dot products.
+
+python
+Copy code
+def step_function(x, threshold):
+    return 1 if x >= threshold else 0
+Defines the activation function for the perceptron.
+
+If the input sum ≥ threshold → output 1, else 0.
+
+This is the basic binary step activation used for logic gates.
+
+python
+Copy code
+class Perceptron:
+    def __init__(self, input_size, weights, bias, learning_rate=0.1, epochs=100, threshold=0):
+        self.weights = np.array([bias] + weights)
+        self.learning_rate = learning_rate
+        self.epochs = epochs
+        self.threshold = threshold
+Creates a Perceptron class.
+
+input_size → number of input features (here 2 for AND gate).
+
+weights → initial weights for each input.
+
+bias → extra weight to shift the activation function.
+
+learning_rate → step size for updating weights.
+
+epochs → max number of iterations over the training data.
+
+threshold → used in step function.
+
+self.weights → stores bias as first element, then input weights.
+
+python
+Copy code
+def predict(self, inputs):
+    summation = np.dot(inputs, self.weights[1:]) + self.weights[0]
+    return step_function(summation, self.threshold)
+predict() computes the output for given inputs.
+
+np.dot(inputs, self.weights[1:]) → computes weighted sum of inputs.
+
++ self.weights[0] → adds the bias.
+
+step_function() → converts sum into binary 0 or 1.
+
+python
+Copy code
+def train(self, training_inputs, labels):
+    for epoch in range(1, self.epochs + 1):
+        errors = 0
+        for inputs, label in zip(training_inputs, labels):
+            prediction = self.predict(inputs)
+            error = label - prediction
+            if error != 0:
+                self.weights[1:] += self.learning_rate * error * inputs
+                self.weights[0] += self.learning_rate * error
+                errors += 1
+        if errors == 0:
+            return epoch
+    return self.epochs
+train() updates weights based on the Perceptron Learning Rule:
+
+For each training input, calculate the prediction.
+
+Compute error = actual - predicted.
+
+Update weights if there is an error:
+
+weights += learning_rate * error * input
+
+bias += learning_rate * error
+
+Loop continues for epochs or stops early if no errors (converged).
+
+python
+Copy code
+training_inputs = np.array([
+    [0, 0],
+    [0, 1],
+    [1, 0],
+    [1, 1]
+])
+labels = np.array([0, 0, 0, 1])
+Defines training data for AND gate.
+
+Inputs: all combinations of 0 and 1.
+
+Labels: AND outputs.
+
+python
+Copy code
+w1 = float(input("Enter initial weight w1: "))
+w2 = float(input("Enter initial weight w2: "))
+bias = float(input("Enter initial bias: "))
+learning_rate = float(input("Enter learning rate: "))
+threshold = float(input("Enter threshold for activation: "))
+Prompts user to enter initial weights, bias, learning rate, threshold.
+
+You can experiment with different values to see how training changes.
+
+python
+Copy code
+perceptron = Perceptron(2,[w1,w2],bias,learning_rate,100,threshold)
+converged_epoch = perceptron.train(training_inputs, labels)
+Creates a Perceptron with 2 inputs.
+
+Calls train() → returns the epoch at which the perceptron converged.
+
+python
+Copy code
+print("\nFinal trained weights (bias first):", perceptron.weights)
+print("Converged at epoch:", converged_epoch)
+Prints final weights and bias after training.
+
+Prints the epoch number at which learning finished.
+
+python
+Copy code
+print("\nTesting AND gate:")
+for inputs in training_inputs:
+    print(f"{inputs} -> {perceptron.predict(inputs)}")
+Tests the trained perceptron on all possible AND gate inputs.
+
+Shows 0 or 1 predictions.
+
+✅ Key Concepts
+Term	Meaning
+step_function	Activation function: outputs 0 or 1 based on threshold
+bias	Shifts activation threshold for flexibility
+learning_rate	Step size for weight updates
+weights update	w += lr * error * input
+convergence	No errors in epoch → training done
+Perceptron Learning Rule	Simple algorithm for linearly separable problems

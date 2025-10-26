@@ -1,0 +1,78 @@
+
+
+import numpy as np
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+def sigmoid_derivative(x):
+    return x * (1 - x)
+class XORGateMLP:
+    def __init__(self):
+        self.input_weights = np.random.rand(2, 2)
+        self.hidden_bias = np.random.rand(2)
+        self.output_weights = np.random.rand(2, 1)
+        self.output_bias = np.random.rand(1)
+    def forward_propagation(self, inputs):
+        self.hidden_input = np.dot(inputs, self.input_weights) + self.hidden_bias
+        self.hidden_output = sigmoid(self.hidden_input)
+        self.output_input = np.dot(self.hidden_output, self.output_weights) + self.output_bias
+        self.output = sigmoid(self.output_input)
+        return self.output
+    def backward_propagation(self, inputs, target_output, learning_rate):
+        output_error = target_output - self.output
+        output_gradient = output_error * sigmoid_derivative(self.output)
+        hidden_error = output_gradient.dot(self.output_weights.T)
+        hidden_gradient = hidden_error * sigmoid_derivative(self.hidden_output)
+        self.output_weights += self.hidden_output.T.dot(output_gradient) * learning_rate
+        self.output_bias += np.sum(output_gradient, axis=0) * learning_rate
+        self.input_weights += inputs.T.dot(hidden_gradient) * learning_rate
+        self.hidden_bias += np.sum(hidden_gradient, axis=0) * learning_rate
+    def train(self, inputs, target_output, learning_rate=0.5, epochs=10000):
+        for _ in range(epochs):
+            self.forward_propagation(inputs)
+            self.backward_propagation(inputs, target_output, learning_rate)
+
+    def predict(self, inputs):
+        return self.forward_propagation(inputs)
+inputs = np.array([
+    [0, 0],
+    [0, 1],
+    [1, 0],
+    [1, 1]
+])
+target_output = np.array([
+    [0],
+    [1],
+    [1],
+    [0]
+])
+xor_gate = XORGateMLP()
+xor_gate.train(inputs, target_output, learning_rate=0.1, epochs=10000)
+print("Testing XOR Gate MLP:")
+for input_data, target in zip(inputs, target_output):
+    prediction = xor_gate.predict(input_data)
+    print(f"Input: {input_data}, Predicted: {np.round(prediction[0], 2)}, Target: {target[0]}")
+print("\nFinal Trained Parameters:\n")
+print("Input -> Hidden Weights:\n", np.round(xor_gate.input_weights, 1))
+print("Hidden Biases:", np.round(xor_gate.hidden_bias, 1),"\n")
+print("Hidden -> Output Weights:\n", np.round(xor_gate.output_weights, 1))
+print("Output Bias:", np.round(xor_gate.output_bias, 1))
+
+
+     
+Testing XOR Gate MLP:
+Input: [0 0], Predicted: 0.06, Target: 0
+Input: [0 1], Predicted: 0.94, Target: 1
+Input: [1 0], Predicted: 0.94, Target: 1
+Input: [1 1], Predicted: 0.07, Target: 0
+
+Final Trained Parameters:
+
+Input -> Hidden Weights:
+ [[3.5 5.7]
+ [3.5 6. ]]
+Hidden Biases: [-5.4 -2.4] 
+
+Hidden -> Output Weights:
+ [[-7.9]
+ [ 7.3]]
+Output Bias: [-3.3]

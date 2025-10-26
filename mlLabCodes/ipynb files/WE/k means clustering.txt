@@ -1,0 +1,389 @@
+
+import numpy as np
+import matplotlib.pyplot as plt
+X = np.array([
+    [1, 2], [1, 4], [1, 0],
+    [10, 2], [10, 4], [10, 0]])
+def kmeans(X, k=2, max_iters=20):
+    np.random.seed(0)
+    centroids = X[np.random.choice(range(len(X)), k, replace=False)]
+    for _ in range(max_iters):
+        distances = np.array([[np.linalg.norm(x - c) for c in centroids] for x in X])
+        labels = np.argmin(distances, axis=1)
+        new_centroids = np.array([X[labels == i].mean(axis=0) for i in range(k)])
+        if np.allclose(centroids, new_centroids):
+            break
+        centroids = new_centroids
+    return labels, centroids
+def pairwise_distances(points):
+    n = len(points)
+    dist_matrix = np.full((n, n), np.inf)
+    for i in range(n):
+        for j in range(i+1, n):
+            dist = np.linalg.norm(points[i] - points[j])
+            dist_matrix[i, j] = dist
+            dist_matrix[j, i] = dist
+    return dist_matrix
+def hierarchical_clustering(X, linkage='single'):
+    n = len(X)
+    clusters = [[i] for i in range(n)]
+    distances = pairwise_distances(X)
+    np.fill_diagonal(distances, np.inf)
+    linkage_matrix = []
+    while len(clusters) > 1:
+        min_dist = np.inf
+        to_merge = (None, None)
+        for i in range(len(clusters)):
+            for j in range(i+1, len(clusters)):
+                if linkage == 'single':
+                    dist = np.min([distances[p1, p2] for p1 in clusters[i] for p2 in clusters[j]])
+                elif linkage == 'complete':
+                    dist = np.max([distances[p1, p2] for p1 in clusters[i] for p2 in clusters[j]])
+                else:
+                    raise ValueError("linkage must be 'single' or 'complete'")
+                
+                if dist < min_dist:
+                    min_dist = dist
+                    to_merge = (i, j)
+        i, j = to_merge
+        new_cluster = clusters[i] + clusters[j]
+        linkage_matrix.append([clusters[i][0], clusters[j][0], min_dist, len(new_cluster)])
+        clusters = [clusters[m] for m in range(len(clusters)) if m != i and m != j]
+        clusters.append(new_cluster)
+    return np.array(linkage_matrix)
+def flat_clustering(linkage_matrix, n_points, n_clusters):
+    clusters = {i: [i] for i in range(n_points)}
+    for step in range(len(linkage_matrix)):
+        if len(clusters) <= n_clusters:
+            break
+        idx1, idx2 = int(linkage_matrix[step, 0]), int(linkage_matrix[step, 1])
+        keys = list(clusters.keys())
+        c1_key = next(k for k in keys if idx1 in clusters[k])
+        c2_key = next(k for k in keys if idx2 in clusters[k])
+        if c1_key != c2_key:
+            clusters[c1_key].extend(clusters[c2_key])
+            del clusters[c2_key]
+    labels = np.zeros(n_points, dtype=int)
+    for label, cluster_points in enumerate(clusters.values()):
+        for p in cluster_points:
+            labels[p] = label
+    return labels
+def plot_clusters(X, labels, title, subplot):
+    plt.subplot(subplot)
+    plt.scatter(X[:, 0], X[:, 1], c=labels, cmap='viridis', s=100)
+    plt.title(title)
+    plt.xlabel('Feature 1')
+    plt.ylabel('Feature 2')
+k = 2
+labels_kmeans, centroids = kmeans(X, k=k)
+linkage_single = hierarchical_clustering(X, linkage='single')
+linkage_complete = hierarchical_clustering(X, linkage='complete')
+n_clusters = 2
+labels_single = flat_clustering(linkage_single, len(X), n_clusters)
+labels_complete = flat_clustering(linkage_complete, len(X), n_clusters)
+plt.figure(figsize=(18, 5))
+plot_clusters(X, labels_kmeans, "K-Means Clustering", 131)
+plot_clusters(X, labels_single, "Hierarchical Clustering (Single Linkage)", 132)
+plot_clusters(X, labels_complete, "Hierarchical Clustering (Complete Linkage)", 133)
+plt.tight_layout()
+plt.show()
+
+
+
+
+
+
+
+
+
+
+Importing Libraries
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+numpy (np) → for mathematical operations and arrays
+
+matplotlib.pyplot (plt) → for plotting/visualizing the clusters
+
+🔹 Sample Data Points
+X = np.array([
+    [1, 2], [1, 4], [1, 0],
+    [10, 2], [10, 4], [10, 0]])
+
+
+X is your dataset — each [a, b] is a 2D point (feature1, feature2).
+
+So we have 6 data points: 3 near (1, something) and 3 near (10, something) → two clear groups.
+
+🧩 K-MEANS CLUSTERING FUNCTION
+def kmeans(X, k=2, max_iters=20):
+
+
+This defines a custom function to perform K-Means clustering.
+
+k=2 → number of clusters (default 2)
+
+max_iters=20 → maximum number of iterations
+
+Step 1: Random Initialization of Centroids
+    np.random.seed(0)
+    centroids = X[np.random.choice(range(len(X)), k, replace=False)]
+
+
+np.random.seed(0) → makes results repeatable (same random each time).
+
+np.random.choice(...) randomly picks k points from dataset X as initial centroids.
+
+replace=False → don’t pick the same point twice.
+
+Step 2: Repeat until convergence (loop)
+    for _ in range(max_iters):
+
+
+Loop for 20 iterations or until centroids don’t move much.
+
+Step 3: Compute Distances
+        distances = np.array([[np.linalg.norm(x - c) for c in centroids] for x in X])
+
+
+For each point x, calculate its distance from each centroid c.
+
+np.linalg.norm(x - c) computes Euclidean distance.
+
+Output: a matrix of shape (6 points × 2 centroids).
+
+Step 4: Assign Labels
+        labels = np.argmin(distances, axis=1)
+
+
+For each point, find which centroid is closest.
+
+labels = cluster ID (0 or 1) for each point.
+
+Step 5: Recompute Centroids
+        new_centroids = np.array([X[labels == i].mean(axis=0) for i in range(k)])
+
+
+For each cluster (0 and 1), calculate the mean of all points belonging to it.
+
+This gives new centroid positions.
+
+Step 6: Check for Convergence
+        if np.allclose(centroids, new_centroids):
+            break
+        centroids = new_centroids
+
+
+If old and new centroids are almost same → stop looping (converged).
+
+Otherwise, update centroids and continue.
+
+Step 7: Return Results
+    return labels, centroids
+
+
+Return cluster labels and final centroid positions.
+
+🧩 Pairwise Distance Calculation (for Hierarchical Clustering)
+def pairwise_distances(points):
+    n = len(points)
+    dist_matrix = np.full((n, n), np.inf)
+
+
+Create an n×n matrix of distances.
+
+Fill with infinity (np.inf) as a starting value.
+
+    for i in range(n):
+        for j in range(i+1, n):
+            dist = np.linalg.norm(points[i] - points[j])
+            dist_matrix[i, j] = dist
+            dist_matrix[j, i] = dist
+    return dist_matrix
+
+
+For each pair of points, compute Euclidean distance.
+
+Fill both [i,j] and [j,i] (since distance is symmetric).
+
+🧩 Hierarchical Clustering
+def hierarchical_clustering(X, linkage='single'):
+
+
+Perform agglomerative (bottom-up) clustering.
+
+linkage decides how to measure inter-cluster distance:
+
+'single': minimum distance between any two points
+
+'complete': maximum distance between any two points
+
+Step 1: Initialization
+    n = len(X)
+    clusters = [[i] for i in range(n)]
+    distances = pairwise_distances(X)
+    np.fill_diagonal(distances, np.inf)
+    linkage_matrix = []
+
+
+Each data point starts as its own cluster → e.g. [[0], [1], [2], [3], [4], [5]]
+
+Calculate distance matrix using the earlier function.
+
+Fill diagonal with inf (no self-distance).
+
+linkage_matrix keeps record of merges.
+
+Step 2: Merge Closest Clusters
+    while len(clusters) > 1:
+        min_dist = np.inf
+        to_merge = (None, None)
+
+
+Continue merging until only one cluster remains.
+
+Step 3: Find Closest Pair
+        for i in range(len(clusters)):
+            for j in range(i+1, len(clusters)):
+                if linkage == 'single':
+                    dist = np.min([distances[p1, p2] for p1 in clusters[i] for p2 in clusters[j]])
+                elif linkage == 'complete':
+                    dist = np.max([distances[p1, p2] for p1 in clusters[i] for p2 in clusters[j]])
+
+
+Compute the distance between each pair of clusters.
+
+Single linkage → use smallest pairwise distance.
+
+Complete linkage → use largest pairwise distance.
+
+Step 4: Merge and Record
+                if dist < min_dist:
+                    min_dist = dist
+                    to_merge = (i, j)
+
+
+Keep track of the two clusters that are closest.
+
+        i, j = to_merge
+        new_cluster = clusters[i] + clusters[j]
+        linkage_matrix.append([clusters[i][0], clusters[j][0], min_dist, len(new_cluster)])
+
+
+Merge them and record the merge step (for visualization).
+
+        clusters = [clusters[m] for m in range(len(clusters)) if m != i and m != j]
+        clusters.append(new_cluster)
+
+
+Remove old clusters and add new merged one.
+
+Step 5: Return
+    return np.array(linkage_matrix)
+
+
+Return the history of merges.
+
+🧩 Flat Clustering (Cutting Dendrogram)
+def flat_clustering(linkage_matrix, n_points, n_clusters):
+
+
+Converts hierarchical tree to fixed number of clusters (n_clusters).
+
+    clusters = {i: [i] for i in range(n_points)}
+
+
+Start each point as a separate cluster.
+
+    for step in range(len(linkage_matrix)):
+        if len(clusters) <= n_clusters:
+            break
+
+
+Stop when we reach required number of clusters.
+
+        idx1, idx2 = int(linkage_matrix[step, 0]), int(linkage_matrix[step, 1])
+        keys = list(clusters.keys())
+        c1_key = next(k for k in keys if idx1 in clusters[k])
+        c2_key = next(k for k in keys if idx2 in clusters[k])
+
+
+Find which clusters contain the two indices to be merged.
+
+        if c1_key != c2_key:
+            clusters[c1_key].extend(clusters[c2_key])
+            del clusters[c2_key]
+
+
+Merge them.
+
+    labels = np.zeros(n_points, dtype=int)
+    for label, cluster_points in enumerate(clusters.values()):
+        for p in cluster_points:
+            labels[p] = label
+    return labels
+
+
+Assign final label (0,1,2,…) to each point.
+
+🧩 Plotting Function
+def plot_clusters(X, labels, title, subplot):
+    plt.subplot(subplot)
+    plt.scatter(X[:, 0], X[:, 1], c=labels, cmap='viridis', s=100)
+    plt.title(title)
+    plt.xlabel('Feature 1')
+    plt.ylabel('Feature 2')
+
+
+Plots the clusters using color-coded points.
+
+subplot allows showing multiple plots in one figure.
+
+🧩 Running Everything
+k = 2
+labels_kmeans, centroids = kmeans(X, k=k)
+
+
+Run K-Means on data → get cluster labels and centroids.
+
+linkage_single = hierarchical_clustering(X, linkage='single')
+linkage_complete = hierarchical_clustering(X, linkage='complete')
+
+
+Perform both single-link and complete-link hierarchical clustering.
+
+n_clusters = 2
+labels_single = flat_clustering(linkage_single, len(X), n_clusters)
+labels_complete = flat_clustering(linkage_complete, len(X), n_clusters)
+
+
+Convert the hierarchical results into 2 clusters.
+
+🧩 Final Visualization
+plt.figure(figsize=(18, 5))
+plot_clusters(X, labels_kmeans, "K-Means Clustering", 131)
+plot_clusters(X, labels_single, "Hierarchical Clustering (Single Linkage)", 132)
+plot_clusters(X, labels_complete, "Hierarchical Clustering (Complete Linkage)", 133)
+plt.tight_layout()
+plt.show()
+
+
+Create one big figure (3 subplots).
+
+Plot:
+
+(1) K-Means
+
+(2) Single Linkage
+
+(3) Complete Linkage
+
+Finally, display all 3 side by side for comparison.
+
+✅ In short:
+
+You manually implemented K-Means and Hierarchical Clustering (Single & Complete).
+
+Then plotted all cluster results on same dataset to compare how each algorithm groups the points.
+ 

@@ -1,0 +1,36 @@
+import pandas as pd
+import numpy as np
+
+# Load and clean data
+data = pd.read_csv('auto-mpg.xls')
+data['horsepower'] = pd.to_numeric(data['horsepower'], errors='coerce')
+data['mpg'] = pd.to_numeric(data['mpg'], errors='coerce')
+data = data.dropna(subset=['horsepower', 'mpg'])
+
+# Prepare data
+x = np.array(data['horsepower'])
+y = np.array(data['mpg'])
+
+# Statistics
+mean_x = np.mean(x)
+mean_y = np.mean(y)
+var_x = np.var(x, ddof=1)   # sample variance
+var_y = np.var(y, ddof=1)
+cov_xy = np.cov(x, y)[0,1]
+corr = np.corrcoef(x, y)[0,1]
+
+# Linear regression (polyfit)
+slope, intercept = np.polyfit(x, y, 1)
+
+# Covariance matrix
+cov_matrix = np.cov(x, y)
+
+# Print results
+print(f"Mean x: {mean_x:.2f}, Mean y: {mean_y:.2f}")
+print(f"Variance x: {var_x:.2f}, Variance y: {var_y:.2f}")
+print(f"Covariance(x,y): {cov_xy:.2f}")
+print("Covariance Matrix:")
+for row in cov_matrix:
+    print([round(val,2) for val in row])
+print(f"Pearson correlation coefficient: {corr:.2f}")
+print(f"Regression line: y = {slope:.2f}x + {intercept:.2f}")
